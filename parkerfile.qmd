@@ -1,0 +1,6 @@
+# game id team id hoa won settled in head coach goals shots
+
+```{r}
+
+```
+

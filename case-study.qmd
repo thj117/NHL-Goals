@@ -84,6 +84,35 @@ crPlots(full_mod)
 plot(full_mod, which=5)
 ```
 
+ 
+## SPLINE
+
+```{r}
+library(splines)
+fit_ns<- lm(goals~ ns(shots,df=3),data=nhl_game)
+fit_bs<- lm(goals~ bs(shots,df=3),data=nhl_game)
+
+summary(fit_ns)
+
+boundary_grid <- tibble(shots = seq(min(nhl_game$shots), max(nhl_game$shots), length.out = 400))
+boundary_grid$`B-spline` <- predict(fit_bs, newdata = boundary_grid)
+boundary_grid$`natural spline` <- predict(fit_ns, newdata = boundary_grid)
+boundary_grid <- pivot_longer(
+  boundary_grid, -shots, names_to = "spline", values_to = "predicted_goals"
+)
+
+ggplot(nhl_game, aes(x=shots, y=goals)) +
+  geom_point(alpha = 0.2, color = "gray") +
+  #geom_line(data = boundary_grid, aes(x=shots, y=predicted_goals, color = spline), linewidth = 1.2, inherit.aes=FALSE) +
+  
+  geom_line(data = boundary_grid, aes(x = shots, y = predicted_goals, color = spline), linewidth = 1.2, inherit.aes = FALSE)+ labs(x = "Shots", y = "Goals", color = NULL)
+
+head(nhl_game)
+
+
+```
+
+
 ## Results
 
 ## Conclusions

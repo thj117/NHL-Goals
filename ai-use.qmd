@@ -3,7 +3,7 @@ title: "AI Use"
 ---
 
 ## Proposed AI Usage
-Prompt: using this data(https://www.kaggle.com/datasets/martinellis/nhl-game-data/data?select=game_teams_stats.csv) we want to use goals scored as a nominal response factor, fit a model after making the necessary adjustments for the model.
+Prompt: using this data(https://www.kaggle.com/datasets/martinellis/nhl-game-data/data?select=game_teams_stats.csv) we want to use goals scored as a nominal response factor, fit a model after making the necessary adjustments for the model. 
 
 AI Response: 
 Install required packages if you don't have them:
@@ -58,7 +58,7 @@ test_data <- df_model[-train_index, ]
 set.seed(42)
 
 5. Set the Reference Level for the Nominal Factor
-'Low_Goals' will serve as the baseline category for the log-odds comparisons
+'Low_Goals' will serve as the baseline category for the log-odds comparisons 
 
 ```{r}
 train_data$goals_nominal <- relevel(train_data$goals_nominal, ref = "Low_Goals")
