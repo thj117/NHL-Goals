@@ -283,91 +283,88 @@ lgl  (1): won
 <div class="cell-output cell-output-stdout">
 <pre><code># weights:  42 (26 variable)
 initial  value 25976.687566 
-iter  10 value 24894.799630
-iter  20 value 24637.038624
-final  value 24250.037534 
+iter  10 value 24881.021705
+iter  20 value 24613.593334
+final  value 24219.552944 
 converged</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#View model summary (coefficients and standard errors)</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in sqrt(diag(vc)): NaNs produced</code></pre>
-</div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Call:
 multinom(formula = goals_nominal ~ ., data = train_data, MaxNWts = 2000)
 
 Coefficients:
              (Intercept)    HoAhome settled_inREG settled_intbc      shots
-High_Goals    -2.7654523 0.27484187    0.05499015             0 0.04576294
-Medium_Goals  -0.3209427 0.05216105   -0.67239803             0 0.02201452
+High_Goals    -2.7949222 0.30130441     0.0989264             0 0.04701909
+Medium_Goals  -0.3451356 0.08124636    -0.6695978             0 0.02189571
                     hits          pim powerPlayOpportunities
-High_Goals   -0.02995381  0.005329948             0.10096151
-Medium_Goals -0.01205602 -0.007429470             0.03741656
+High_Goals   -0.03086398  0.007746515             0.09760654
+Medium_Goals -0.01236907 -0.005141574             0.03378748
              faceOffWinPercentage   giveaways  takeaways    blocked
-High_Goals            0.004758225 -0.02085659 0.06770336 0.08984391
-Medium_Goals          0.003816631 -0.01436413 0.03334605 0.05190169
+High_Goals            0.003391089 -0.01948267 0.06875762 0.08940018
+Medium_Goals          0.003538869 -0.01030013 0.03273274 0.05060317
              startRinkSideright
-High_Goals           0.06850480
-Medium_Goals         0.06450257
+High_Goals           0.06853059
+Medium_Goals         0.07064325
 
 Std. Errors:
              (Intercept)    HoAhome settled_inREG settled_intbc       shots
-High_Goals     0.1847121 0.03968443    0.04843289           NaN 0.002838678
-Medium_Goals   0.1689023 0.03683533    0.04252609  3.691683e-16 0.002645469
+High_Goals     0.1850121 0.03973860    0.04836925  3.007245e-14 0.002847547
+Medium_Goals   0.1687612 0.03683489    0.04223555  1.229657e-15 0.002650500
                     hits         pim powerPlayOpportunities
-High_Goals   0.002183233 0.002356510             0.01255008
-Medium_Goals 0.001971504 0.002325121             0.01181821
+High_Goals   0.002190292 0.002406835             0.01256221
+Medium_Goals 0.001975293 0.002364131             0.01181766
              faceOffWinPercentage   giveaways   takeaways     blocked
-High_Goals            0.002587767 0.003937472 0.005215485 0.003892385
-Medium_Goals          0.002400525 0.003648792 0.004932148 0.003639060
+High_Goals            0.002591712 0.003950267 0.005217587 0.003890612
+Medium_Goals          0.002400970 0.003652072 0.004935719 0.003628488
              startRinkSideright
-High_Goals           0.03663405
-Medium_Goals         0.03396933
+High_Goals           0.03661232
+Medium_Goals         0.03392035
 
-Residual Deviance: 48500.08 
-AIC: 48548.08 </code></pre>
+Residual Deviance: 48439.11 
+AIC: 48487.11 </code></pre>
 </div>
 </div>
 <ol start="7" type="1">
 <li>Model Evaluation</li>
 </ol>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>predictions <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate confusion matrix and accuracy metrics</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>conf_matrix <span class="ot">&lt;-</span> <span class="fu">confusionMatrix</span>(predictions, test_data<span class="sc">$</span>goals_nominal)</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(conf_matrix)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>predictions <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate confusion matrix and accuracy metrics</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>conf_matrix <span class="ot">&lt;-</span> <span class="fu">confusionMatrix</span>(predictions, test_data<span class="sc">$</span>goals_nominal)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(conf_matrix)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Confusion Matrix and Statistics
 
               Reference
 Prediction     Low_Goals High_Goals Medium_Goals
-  Low_Goals          123         36          104
-  High_Goals         178        612          469
-  Medium_Goals      1094       1241         2052
+  Low_Goals          127         42           92
+  High_Goals         206        620          494
+  Medium_Goals      1062       1227         2039
 
 Overall Statistics
                                           
-               Accuracy : 0.4717          
-                 95% CI : (0.4589, 0.4845)
+               Accuracy : 0.4715          
+                 95% CI : (0.4587, 0.4843)
     No Information Rate : 0.4442          
-    P-Value [Acc &gt; NIR] : 1.216e-05       
+    P-Value [Acc &gt; NIR] : 1.364e-05       
                                           
-                  Kappa : 0.1069          
+                  Kappa : 0.1084          
                                           
  Mcnemar's Test P-Value : &lt; 2.2e-16       
 
 Statistics by Class:
 
                      Class: Low_Goals Class: High_Goals Class: Medium_Goals
-Sensitivity                   0.08817            0.3240              0.7817
-Specificity                   0.96899            0.8391              0.2890
-Pos Pred Value                0.46768            0.4861              0.4677
-Neg Pred Value                0.77471            0.7254              0.6235
+Sensitivity                   0.09104            0.3282              0.7768
+Specificity                   0.97031            0.8259              0.3030
+Pos Pred Value                0.48659            0.4697              0.4711
+Neg Pred Value                0.77550            0.7235              0.6293
 Prevalence                    0.23608            0.3197              0.4442
-Detection Rate                0.02082            0.1036              0.3473
-Detection Prevalence          0.04451            0.2131              0.7424
-Balanced Accuracy             0.52858            0.5815              0.5353</code></pre>
+Detection Rate                0.02149            0.1049              0.3451
+Detection Prevalence          0.04417            0.2234              0.7324
+Balanced Accuracy             0.53068            0.5770              0.5399</code></pre>
 </div>
 </div>
 </section>
