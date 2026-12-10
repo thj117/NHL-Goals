@@ -1,0 +1,71 @@
+Variable	              Description
+goals                   Number of goals scored by a team	
+shots	                  Shots on goal	
+powerPlayOpportunities	Number of power-play opportunities	
+blocked	                Number of blocked shots	
+pim	                    Penalty minutes	
+takeaways	              Number of takeaways	
+giveaways	              Number of giveaways	
+powerPlayGoals	        Number of goals scored during power plays	
+
+
+# Packages
+```{r}
+library(dplyr)
+library(tidyverse)
+library(readr)
+library(car)
+```
+# Load game_teams_stats data
+```{r}
+nhl_team <- read_csv("game_teams_stats.csv")
+
+nhl_game <- nhl_team %>%
+    group_by(game_id) %>%
+    summarise(across(where(is.numeric), ~ sum(.x, na.rm =TRUE)))
+
+head(nhl_game)
+
+```
+
+
+
+```{r}
+# Number of observations
+nrow(nhl_game)
+
+# Number of variables
+ncol(nhl_game)
+
+
+# Missing values by variable
+colSums(is.na(nhl_game))
+
+
+```
+
+
+
+
+```{r}
+full_mod <- lm(
+  goals ~ shots + powerPlayOpportunities +
+     blocked + pim + takeaways + giveaways + powerPlayGoals,
+  data = nhl_game
+)
+
+reduced_mod <- lm(goals ~ shots + powerPlayOpportunities +
+     blocked + pim + takeaways + giveaways,
+  data = nhl_game
+)
+
+summary(full_mod)
+summary(reduced_mod)
+
+vif(full_mod)
+crPlots(full_mod)
+```
+
+```{r}
+plot(full_mod, which=5)
+```
