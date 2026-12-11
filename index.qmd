@@ -8,6 +8,7 @@ title: "NHL Goals Linear Regression"
 - Brayden  Kellerby
 
 ## Research Question
+How do different factors in an NHL game contribute to the number of goals scored? And what leads to a higher scoring game?
 
 ## Data Source
 NHL team data from Kaggle

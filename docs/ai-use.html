@@ -196,10 +196,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ dplyr     1.1.4     ✔ readr     2.1.6
 ✔ forcats   1.0.1     ✔ stringr   1.6.0
-✔ ggplot2   4.0.3     ✔ tibble    3.3.1
-✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ ggplot2   4.0.0     ✔ tibble    3.3.0
+✔ lubridate 1.9.4     ✔ tidyr     1.3.2
 ✔ purrr     1.2.2     
 ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
 ✖ dplyr::filter() masks stats::filter()
@@ -283,9 +283,9 @@ lgl  (1): won
 <div class="cell-output cell-output-stdout">
 <pre><code># weights:  42 (26 variable)
 initial  value 25976.687566 
-iter  10 value 24892.650474
-iter  20 value 24633.413634
-final  value 24263.819893 
+iter  10 value 24895.437605
+iter  20 value 24635.912861
+final  value 24252.152282 
 converged</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#View model summary (coefficients and standard errors)</span></span>
@@ -299,34 +299,34 @@ multinom(formula = goals_nominal ~ ., data = train_data, MaxNWts = 2000)
 
 Coefficients:
              (Intercept)    HoAhome settled_inREG settled_intbc      shots
-High_Goals    -2.6498480 0.25272308    0.08198638             0 0.04757809
-Medium_Goals  -0.2099529 0.07388622   -0.66274099             0 0.02246475
+High_Goals    -2.8160956 0.25755766    0.05758502             0 0.05056775
+Medium_Goals  -0.3282028 0.06145539   -0.67978100             0 0.02326856
                     hits          pim powerPlayOpportunities
-High_Goals   -0.03010445  0.004508053             0.10676120
-Medium_Goals -0.01354210 -0.007059646             0.04488293
+High_Goals   -0.02777862  0.005035392             0.09438367
+Medium_Goals -0.01155776 -0.006364166             0.03806263
              faceOffWinPercentage   giveaways  takeaways    blocked
-High_Goals           0.0011740709 -0.01671277 0.06820677 0.08676619
-Medium_Goals         0.0007447171 -0.01043161 0.03438842 0.04989402
+High_Goals            0.002191572 -0.01591548 0.06782232 0.08797205
+Medium_Goals          0.002805728 -0.01247778 0.03248953 0.05142937
              startRinkSideright
-High_Goals           0.05270087
-Medium_Goals         0.06993067
+High_Goals           0.05771704
+Medium_Goals         0.05063366
 
 Std. Errors:
              (Intercept)    HoAhome settled_inREG settled_intbc       shots
-High_Goals     0.1853644 0.03967240    0.04836057           NaN 0.002864858
-Medium_Goals   0.1695756 0.03682823    0.04238847  6.177057e-16 0.002667777
+High_Goals     0.1853890 0.03959025    0.04842132           NaN 0.002856019
+Medium_Goals   0.1694601 0.03674057    0.04253679           NaN 0.002662917
                     hits         pim powerPlayOpportunities
-High_Goals   0.002193321 0.002358723             0.01252211
-Medium_Goals 0.001986076 0.002314904             0.01179150
+High_Goals   0.002170098 0.002356811             0.01253536
+Medium_Goals 0.001965052 0.002312769             0.01179055
              faceOffWinPercentage   giveaways   takeaways     blocked
-High_Goals            0.002591552 0.003937334 0.005213565 0.003887484
-Medium_Goals          0.002405920 0.003649170 0.004931997 0.003635473
+High_Goals            0.002589597 0.003937525 0.005205816 0.003891437
+Medium_Goals          0.002401818 0.003655612 0.004928908 0.003640857
              startRinkSideright
-High_Goals           0.03658434
-Medium_Goals         0.03392539
+High_Goals           0.03659144
+Medium_Goals         0.03393390
 
-Residual Deviance: 48527.64 
-AIC: 48575.64 </code></pre>
+Residual Deviance: 48504.3 
+AIC: 48552.3 </code></pre>
 </div>
 </div>
 <ol start="7" type="1">
@@ -342,32 +342,32 @@ AIC: 48575.64 </code></pre>
 
               Reference
 Prediction     Low_Goals High_Goals Medium_Goals
-  Low_Goals          114         46          131
-  High_Goals         187        592          437
-  Medium_Goals      1094       1251         2057
+  Low_Goals          124         35          103
+  High_Goals         201        596          465
+  Medium_Goals      1070       1258         2057
 
 Overall Statistics
                                           
-               Accuracy : 0.4676          
-                 95% CI : (0.4548, 0.4804)
+               Accuracy : 0.47            
+                 95% CI : (0.4572, 0.4828)
     No Information Rate : 0.4442          
-    P-Value [Acc &gt; NIR] : 0.0001624       
+    P-Value [Acc &gt; NIR] : 3.745e-05       
                                           
-                  Kappa : 0.1001          
+                  Kappa : 0.104           
                                           
  Mcnemar's Test P-Value : &lt; 2.2e-16       
 
 Statistics by Class:
 
                      Class: Low_Goals Class: High_Goals Class: Medium_Goals
-Sensitivity                   0.08172            0.3134              0.7836
-Specificity                   0.96079            0.8448              0.2859
-Pos Pred Value                0.39175            0.4868              0.4673
-Neg Pred Value                0.77198            0.7236              0.6231
+Sensitivity                   0.08889            0.3155              0.7836
+Specificity                   0.96943            0.8343              0.2911
+Pos Pred Value                0.47328            0.4723              0.4691
+Neg Pred Value                0.77492            0.7218              0.6273
 Prevalence                    0.23608            0.3197              0.4442
-Detection Rate                0.01929            0.1002              0.3481
-Detection Prevalence          0.04925            0.2058              0.7450
-Balanced Accuracy             0.52125            0.5791              0.5348</code></pre>
+Detection Rate                0.02098            0.1009              0.3481
+Detection Prevalence          0.04434            0.2136              0.7421
+Balanced Accuracy             0.52916            0.5749              0.5374</code></pre>
 </div>
 </div>
 </section>

@@ -1,5 +1,13 @@
 ---
 title: "Case Study"
+execute:
+  echo: true
+  warning: false
+  message: false
+format:
+  html:
+    code-fold: true
+    code-summary: "Show R Code"
 ---
 
 ## Introduction
@@ -15,15 +23,18 @@ The data includes scores and measured statistics from NHL games over many years.
 
 Our response variable is the total number of goals scored by a team in a game. The predictors we examine include shots on goal, power-play opportunities, blocked shots, penalty minutes, takeaways, giveaways, and power-play goals. These variables allow us to examine offensive and defensive characteristics associated with goal scoring.
 
-Variable	              Description
-goals                   Number of goals scored by a team	
-shots	                  Shots on goal	
-powerPlayOpportunities	Number of power-play opportunities	
-blocked	                Number of blocked shots	
-pim	                    Penalty minutes	
-takeaways	              Number of takeaways	
-giveaways	              Number of giveaways	
-powerPlayGoals	        Number of goals scored during power plays	
+| Variable | Description |
+|:---------|:------------|
+| `goals` | Number of goals scored by a team |
+| `shots` | Shots on goal |
+| `powerPlayOpportunities` | Number of power-play opportunities |
+| `blocked` | Number of blocked shots |
+| `pim` | Penalty minutes |
+| `takeaways` | Number of takeaways |
+| `giveaways` | Number of giveaways |
+| `powerPlayGoals` | Number of goals scored during power plays |
+
+: Description of NHL model variables.
 
 
 
@@ -34,8 +45,10 @@ library(dplyr)
 library(tidyverse)
 library(readr)
 library(car)
+library(glmnet)
 ```
-# Load game_teams_stats data
+
+# Load Data
 ```{r}
 nhl_team <- read_csv("game_teams_stats.csv")
 
@@ -59,12 +72,10 @@ ncol(nhl_game)
 
 # Missing values by variable
 colSums(is.na(nhl_game))
-
-
 ```
 
 
-In our model we have goals and power play goals which might gives us a problem with multicollinarty. We can check the variance inflation factor. After looking at the vif values of all of our predictors that they all fall under 5 with powerplay goals
+In this project we attempted to find out what events and situations at a hockey game can be predictors of how many total goals are scored for a game. We did this by fighting a linear model, a cross validated LASSO, and spline models. From the data we found that there as a mean of 6.16 goals scored per game with a standard deviation of 3.3.
 
 ```{r}
 full_mod <- lm(
@@ -75,19 +86,27 @@ full_mod <- lm(
 
 
 summary(full_mod)
+```
 
+
+```{r}
 vif(full_mod)
+```
+
+```{r}
 crPlots(full_mod)
 ```
+
+From our full model, which was statistically significant overall F(7, 23727)= 3532, p<.001 and had an R^2 of 0.510, all of our predictors we saw had a statistically significant slope. Holding the other predictors constant, one additional shot was associated with 0.076 more goals; one additional power-play opportunity with 0.085 fewer goals; and one additional blocked shot with 0.013 fewer goals. One additional penalty minute, takeaway, and giveaway were associated with 0.0098, 0.0133, and 0.0114 more goals, respectively. One additional power-play goal was associated with 0.931 more total goals. THe VIF’s ranged from 1.35 to 2.67 suggesting no major multicollinearity concerns. 
 
 ```{r}
 plot(full_mod, which=5)
 ```
 
+On this plot there seems to be a few data points that are influencing the data, but the effect of it doesn't seem to be that significant.
 ## LASSO 
 
 ```{r}
-library(glmnet)
 goals_X <- model.matrix(goals ~ ., data = nhl_game)[,-1] 
 goals_y <- (nhl_game$goals)
 set.seed(3636)
@@ -109,8 +128,10 @@ mean(nhl_game$goals)
 sd(nhl_game$goals)
 ```
  
-## SPLINE
 
+After looking at the full model we ran a 10 fold cross validated LASSO with lambda 1se= $0.065$ to see what predictors it would keep and what would be set to zero to obtain a simpler model. The predictors that we were left with included takeaways, giveaways, faceoff win percentage, powerplay goals, powerplay opportunities, powerplay minutes, and shots. 
+
+## SPLINE
 ```{r}
 library(splines)
 fit_ns<- lm(goals~ ns(shots,df=3),data=nhl_game)
@@ -136,14 +157,6 @@ head(nhl_game)
 
 
 ```
-
-
-## Results
-In this project we attempted to find out what events and situations at a hockey game can be predictors of how many total goals are scored for a game. We did this by fighting a linear model, a cross validated LASSO, and spline models. From the data we found that there as a mean of 6.16 goals scored per game with a standard deviation of 3.3. 
-
-From our full model, which was statistically significant overall F(7, 23727)= 3532, p<.001 and had an R^2 of 0.510, all of our predictors we saw had a statistically significant slope. Holding the other predictors constant, one additional shot was associated with 0.076 more goals; one additional power-play opportunity with 0.085 fewer goals; and one additional blocked shot with 0.013 fewer goals. One additional penalty minute, takeaway, and giveaway were associated with 0.0098, 0.0133, and 0.0114 more goals, respectively. One additional power-play goal was associated with 0.931 more total goals. THe VIF’s ranged from 1.35 to 2.67 suggesting no major multicollinearity concerns.
-
-After looking at the full model we ran a 10 fold cross validated LASSO with lambda 1se=0.065 to see what predictors it would keep and what would be set to zero to obtain a simpler model. The predictors that we were left with included takeaways, giveaways, faceoff win percentage, powerplay goals, powerplay opportunities, powerplay minutes, and shots. 
 
 Spline models were then run on shots. The natural spline has a much straighter trajectory at more extreme values while the B spline has a sharp curve. BOth blots gave more flexibility to the line of best fit but had a lower R^2 (B Spline had R^2 = 0.3813  and N Spline had R^2= 0.378 ) then our original full model. 
 
