@@ -1,6 +1,54 @@
-# game id team id hoa won settled in head coach goals shots
+---
+title: "AI Use"
+---
+
+## Proposed AI Usage
+Prompt: using this data(https://www.kaggle.com/datasets/martinellis/nhl-game-data/data?select=game_teams_stats.csv) we want to use goals scored as a nominal response factor, fit a model after making the necessary adjustments for the model. 
+
+AI Response: 
+Install required packages if you don't have them:
+install.packages(c("tidyverse", "nnet", "caret"))
 
 ```{r}
-
+library(tidyverse)
+library(nnet)
+library(caret)
+library(dplyr)
 ```
 
+
+1. Load Data
+
+```{r}
+df <- read_csv('game_teams_stats.csv')
+
+nhl_game<- df %>% 
+    group_by(game_id)%>%
+    summarise(across(where(is.numeric),~sum(.x,na.rm=TRUE)))
+```
+
+
+## SPLINE
+
+```{r}
+library(splines)
+fit_ns<- lm(goals~ ns(shots,df=3),data=nhl_game)
+fit_bs<- lm(goals~ bs(shots,df=3),data=nhl_game)
+
+summary(fit_ns)
+
+boundary_grid <- tibble(shots = seq(min(nhl_game$shots), max(nhl_game$shots), length.out = 400))
+boundary_grid$`B-spline` <- predict(fit_bs, newdata = boundary_grid)
+boundary_grid$`natural spline` <- predict(fit_ns, newdata = boundary_grid)
+boundary_grid <- pivot_longer(
+  boundary_grid, -shots, names_to = "spline", values_to = "predicted_goals"
+)
+
+ggplot(nhl_game, aes(x=shots, y=goals)) +
+  geom_point(alpha = 0.2, color = "gray") +
+  #geom_line(data = boundary_grid, aes(x=shots, y=predicted_goals, color = spline), linewidth = 1.2, inherit.aes=FALSE) +
+  
+  geom_line(data = boundary_grid, aes(x = shots, y = predicted_goals, color = spline), linewidth = 1.2, inherit.aes = FALSE)+ labs(x = "Shots", y = "Goals", color = NULL)
+
+head(nhl_game)
+```

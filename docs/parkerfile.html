@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>parkerfile – NHL Goals Linear Regression</title>
+<title>AI Use – NHL Goals Linear Regression</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -124,18 +159,149 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#game-id-team-id-hoa-won-settled-in-head-coach-goals-shots" id="toc-game-id-team-id-hoa-won-settled-in-head-coach-goals-shots" class="nav-link active" data-scroll-target="#game-id-team-id-hoa-won-settled-in-head-coach-goals-shots">game id team id hoa won settled in head coach goals shots</a></li>
+  <li><a href="#proposed-ai-usage" id="toc-proposed-ai-usage" class="nav-link active" data-scroll-target="#proposed-ai-usage">Proposed AI Usage</a></li>
+  <li><a href="#spline" id="toc-spline" class="nav-link" data-scroll-target="#spline">SPLINE</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">AI Use</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
 
-<section id="game-id-team-id-hoa-won-settled-in-head-coach-goals-shots" class="level1">
-<h1>game id team id hoa won settled in head coach goals shots</h1>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="proposed-ai-usage" class="level2">
+<h2 class="anchored" data-anchor-id="proposed-ai-usage">Proposed AI Usage</h2>
+<p>Prompt: using this data(https://www.kaggle.com/datasets/martinellis/nhl-game-data/data?select=game_teams_stats.csv) we want to use goals scored as a nominal response factor, fit a model after making the necessary adjustments for the model.</p>
+<p>AI Response: Install required packages if you don’t have them: install.packages(c(“tidyverse”, “nnet”, “caret”))</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nnet)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: lattice
+
+Attaching package: 'caret'
+
+The following object is masked from 'package:purrr':
+
+    lift</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol type="1">
+<li>Load Data</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">'game_teams_stats.csv'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Rows: 52610 Columns: 17
+── Column specification ────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (4): HoA, settled_in, head_coach, startRinkSide
+dbl (12): game_id, team_id, goals, shots, hits, pim, powerPlayOpportunities,...
+lgl  (1): won
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>nhl_game<span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> </span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(game_id)<span class="sc">%&gt;%</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric),<span class="sc">~</span><span class="fu">sum</span>(.x,<span class="at">na.rm=</span><span class="cn">TRUE</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="spline" class="level2">
+<h2 class="anchored" data-anchor-id="spline">SPLINE</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(splines)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fit_ns<span class="ot">&lt;-</span> <span class="fu">lm</span>(goals<span class="sc">~</span> <span class="fu">ns</span>(shots,<span class="at">df=</span><span class="dv">3</span>),<span class="at">data=</span>nhl_game)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fit_bs<span class="ot">&lt;-</span> <span class="fu">lm</span>(goals<span class="sc">~</span> <span class="fu">bs</span>(shots,<span class="at">df=</span><span class="dv">3</span>),<span class="at">data=</span>nhl_game)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_ns)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = goals ~ ns(shots, df = 3), data = nhl_game)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-18.1696  -1.7203  -0.1448   1.5351  21.8018 
+
+Coefficients:
+                   Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)          2.9709     0.4641   6.402 1.56e-10 ***
+ns(shots, df = 3)1   9.2762     0.2509  36.977  &lt; 2e-16 ***
+ns(shots, df = 3)2  18.3393     1.0854  16.896  &lt; 2e-16 ***
+ns(shots, df = 3)3  24.8073     0.9556  25.960  &lt; 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.61 on 23731 degrees of freedom
+Multiple R-squared:  0.3776,    Adjusted R-squared:  0.3775 
+F-statistic:  4798 on 3 and 23731 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>boundary_grid <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">shots =</span> <span class="fu">seq</span>(<span class="fu">min</span>(nhl_game<span class="sc">$</span>shots), <span class="fu">max</span>(nhl_game<span class="sc">$</span>shots), <span class="at">length.out =</span> <span class="dv">400</span>))</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>boundary_grid<span class="sc">$</span><span class="st">`</span><span class="at">B-spline</span><span class="st">`</span> <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_bs, <span class="at">newdata =</span> boundary_grid)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>boundary_grid<span class="sc">$</span><span class="st">`</span><span class="at">natural spline</span><span class="st">`</span> <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_ns, <span class="at">newdata =</span> boundary_grid)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>boundary_grid <span class="ot">&lt;-</span> <span class="fu">pivot_longer</span>(</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  boundary_grid, <span class="sc">-</span>shots, <span class="at">names_to =</span> <span class="st">"spline"</span>, <span class="at">values_to =</span> <span class="st">"predicted_goals"</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nhl_game, <span class="fu">aes</span>(<span class="at">x=</span>shots, <span class="at">y=</span>goals)) <span class="sc">+</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"gray"</span>) <span class="sc">+</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="co">#geom_line(data = boundary_grid, aes(x=shots, y=predicted_goals, color = spline), linewidth = 1.2, inherit.aes=FALSE) +</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> boundary_grid, <span class="fu">aes</span>(<span class="at">x =</span> shots, <span class="at">y =</span> predicted_goals, <span class="at">color =</span> spline), <span class="at">linewidth =</span> <span class="fl">1.2</span>, <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>)<span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Shots"</span>, <span class="at">y =</span> <span class="st">"Goals"</span>, <span class="at">color =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="parkerfile_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nhl_game)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 12
+   game_id team_id goals shots  hits   pim powerPlayOpportunities powerPlayGoals
+     &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;                  &lt;dbl&gt;          &lt;dbl&gt;
+1   2.00e9      46     4    49     0    42                     19              2
+2   2.00e9      15     8    71     0    32                     16              4
+3   2.00e9      23     6    51     0    45                     10              1
+4   2.00e9      27     9    62     0    24                     10              3
+5   2.00e9      37     7    49     0    52                     13              1
+6   2.00e9      46     5    53     0    24                      7              2
+# ℹ 4 more variables: faceOffWinPercentage &lt;dbl&gt;, giveaways &lt;dbl&gt;,
+#   takeaways &lt;dbl&gt;, blocked &lt;dbl&gt;</code></pre>
+</div>
+</div>
 
 
 </section>

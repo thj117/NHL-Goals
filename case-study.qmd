@@ -84,6 +84,30 @@ crPlots(full_mod)
 plot(full_mod, which=5)
 ```
 
+## LASSO 
+
+```{r}
+library(glmnet)
+goals_X <- model.matrix(goals ~ ., data = nhl_game)[,-1] 
+goals_y <- (nhl_game$goals)
+set.seed(3636)
+goals_lasso_cv <- cv.glmnet(
+  x = goals_X, 
+  y = goals_y,
+  type.measure = "mse",
+  nfolds = 10,
+  alpha = 1
+)
+
+goals_lasso_coef <- coef(goals_lasso_cv, s = "lambda.min")
+goals_lasso_coef2 <- as.matrix(coef(goals_lasso_cv, s = "lambda.1se"))
+goals_lasso_coef2
+goals_lasso_coef
+goals_lasso_cv$lambda.1se
+
+mean(nhl_game$goals)
+sd(nhl_game$goals)
+```
  
 ## SPLINE
 
@@ -93,6 +117,7 @@ fit_ns<- lm(goals~ ns(shots,df=3),data=nhl_game)
 fit_bs<- lm(goals~ bs(shots,df=3),data=nhl_game)
 
 summary(fit_ns)
+summary(fit_bs)
 
 boundary_grid <- tibble(shots = seq(min(nhl_game$shots), max(nhl_game$shots), length.out = 400))
 boundary_grid$`B-spline` <- predict(fit_bs, newdata = boundary_grid)
@@ -114,5 +139,14 @@ head(nhl_game)
 
 
 ## Results
+In this project we attempted to find out what events and situations at a hockey game can be predictors of how many total goals are scored for a game. We did this by fighting a linear model, a cross validated LASSO, and spline models. From the data we found that there as a mean of 6.16 goals scored per game with a standard deviation of 3.3. 
+
+From our full model, which was statistically significant overall F(7, 23727)= 3532, p<.001 and had an R^2 of 0.510, all of our predictors we saw had a statistically significant slope. Holding the other predictors constant, one additional shot was associated with 0.076 more goals; one additional power-play opportunity with 0.085 fewer goals; and one additional blocked shot with 0.013 fewer goals. One additional penalty minute, takeaway, and giveaway were associated with 0.0098, 0.0133, and 0.0114 more goals, respectively. One additional power-play goal was associated with 0.931 more total goals. THe VIF’s ranged from 1.35 to 2.67 suggesting no major multicollinearity concerns.
+
+After looking at the full model we ran a 10 fold cross validated LASSO with lambda 1se=0.065 to see what predictors it would keep and what would be set to zero to obtain a simpler model. The predictors that we were left with included takeaways, giveaways, faceoff win percentage, powerplay goals, powerplay opportunities, powerplay minutes, and shots. 
+
+Spline models were then run on shots. The natural spline has a much straighter trajectory at more extreme values while the B spline has a sharp curve. BOth blots gave more flexibility to the line of best fit but had a lower R^2 (B Spline had R^2 = 0.3813  and N Spline had R^2= 0.378 ) then our original full model. 
 
 ## Conclusions
+Some conclusions that we can make from our analysis is that there are predictors that are associated with total goals scored in a hockey game. Knowing this can help fans, executives and entertainment networks determine what games will be higher goal scoring games and potentially more exciting. Some of the factors that were observed across many different models that contributed the most to total goals scored in a game were powerplay opportunities, powerplay goals, and shots on goal. It is important to remember that the data was obtained through observation and not through experiment so all conclusions explain associations and not causation. Stats are also taken in the same game so pre-game forecast should be used with caution. Knowing what types of events, like powerplays and shots, are associated with high scoring games can help executives, TV programs and fans look for teams that more often have these characteristics so that they can find teams and games that will have higher scoring games. 
+

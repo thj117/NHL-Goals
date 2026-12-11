@@ -166,6 +166,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#packages" id="toc-packages" class="nav-link" data-scroll-target="#packages">Packages</a></li>
   <li><a href="#load-game_teams_stats-data" id="toc-load-game_teams_stats-data" class="nav-link" data-scroll-target="#load-game_teams_stats-data">Load game_teams_stats data</a>
   <ul class="collapse">
+  <li><a href="#lasso" id="toc-lasso" class="nav-link" data-scroll-target="#lasso">LASSO</a></li>
   <li><a href="#spline" id="toc-spline" class="nav-link" data-scroll-target="#spline">SPLINE</a></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
   <li><a href="#conclusions" id="toc-conclusions" class="nav-link" data-scroll-target="#conclusions">Conclusions</a></li>
@@ -396,14 +397,93 @@ F-statistic:  3532 on 7 and 23727 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </div>
 </div>
+<section id="lasso" class="level2">
+<h2 class="anchored" data-anchor-id="lasso">LASSO</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: Matrix</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'Matrix'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following objects are masked from 'package:tidyr':
+
+    expand, pack, unpack</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loaded glmnet 5.1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>goals_X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(goals <span class="sc">~</span> ., <span class="at">data =</span> nhl_game)[,<span class="sc">-</span><span class="dv">1</span>] </span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>goals_y <span class="ot">&lt;-</span> (nhl_game<span class="sc">$</span>goals)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">3636</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>goals_lasso_cv <span class="ot">&lt;-</span> <span class="fu">cv.glmnet</span>(</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> goals_X, </span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> goals_y,</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">type.measure =</span> <span class="st">"mse"</span>,</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">nfolds =</span> <span class="dv">10</span>,</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">alpha =</span> <span class="dv">1</span></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>goals_lasso_coef <span class="ot">&lt;-</span> <span class="fu">coef</span>(goals_lasso_cv, <span class="at">s =</span> <span class="st">"lambda.min"</span>)</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>goals_lasso_coef2 <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">coef</span>(goals_lasso_cv, <span class="at">s =</span> <span class="st">"lambda.1se"</span>))</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>goals_lasso_coef2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                         lambda.1se
+(Intercept)             0.255269686
+game_id                 0.000000000
+team_id                 0.002307396
+shots                   0.065310890
+hits                    0.000000000
+pim                     0.002037512
+powerPlayOpportunities -0.007153212
+powerPlayGoals          0.848467676
+faceOffWinPercentage    0.002478487
+giveaways               0.002808487
+takeaways               0.002307061
+blocked                 0.000000000</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>goals_lasso_coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>12 x 1 sparse Matrix of class "dgCMatrix"
+                          lambda.min
+(Intercept)             2.840677e+01
+game_id                -1.401210e-08
+team_id                 4.344440e-03
+shots                   6.879508e-02
+hits                   -2.724428e-03
+pim                     9.709243e-03
+powerPlayOpportunities -7.359475e-02
+powerPlayGoals          9.295558e-01
+faceOffWinPercentage    4.962199e-03
+giveaways               1.224209e-02
+takeaways               1.288243e-02
+blocked                -1.591697e-02</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>goals_lasso_cv<span class="sc">$</span>lambda<span class="fl">.1</span>se</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.06492805</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(nhl_game<span class="sc">$</span>goals)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 6.163935</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(nhl_game<span class="sc">$</span>goals)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.308148</code></pre>
+</div>
+</div>
+</section>
 <section id="spline" class="level2">
 <h2 class="anchored" data-anchor-id="spline">SPLINE</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(splines)</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>fit_ns<span class="ot">&lt;-</span> <span class="fu">lm</span>(goals<span class="sc">~</span> <span class="fu">ns</span>(shots,<span class="at">df=</span><span class="dv">3</span>),<span class="at">data=</span>nhl_game)</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>fit_bs<span class="ot">&lt;-</span> <span class="fu">lm</span>(goals<span class="sc">~</span> <span class="fu">bs</span>(shots,<span class="at">df=</span><span class="dv">3</span>),<span class="at">data=</span>nhl_game)</span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_ns)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(splines)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>fit_ns<span class="ot">&lt;-</span> <span class="fu">lm</span>(goals<span class="sc">~</span> <span class="fu">ns</span>(shots,<span class="at">df=</span><span class="dv">3</span>),<span class="at">data=</span>nhl_game)</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>fit_bs<span class="ot">&lt;-</span> <span class="fu">lm</span>(goals<span class="sc">~</span> <span class="fu">bs</span>(shots,<span class="at">df=</span><span class="dv">3</span>),<span class="at">data=</span>nhl_game)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_ns)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
@@ -426,26 +506,49 @@ Residual standard error: 2.61 on 23731 degrees of freedom
 Multiple R-squared:  0.3776,    Adjusted R-squared:  0.3775 
 F-statistic:  4798 on 3 and 23731 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>boundary_grid <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">shots =</span> <span class="fu">seq</span>(<span class="fu">min</span>(nhl_game<span class="sc">$</span>shots), <span class="fu">max</span>(nhl_game<span class="sc">$</span>shots), <span class="at">length.out =</span> <span class="dv">400</span>))</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>boundary_grid<span class="sc">$</span><span class="st">`</span><span class="at">B-spline</span><span class="st">`</span> <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_bs, <span class="at">newdata =</span> boundary_grid)</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>boundary_grid<span class="sc">$</span><span class="st">`</span><span class="at">natural spline</span><span class="st">`</span> <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_ns, <span class="at">newdata =</span> boundary_grid)</span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>boundary_grid <span class="ot">&lt;-</span> <span class="fu">pivot_longer</span>(</span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  boundary_grid, <span class="sc">-</span>shots, <span class="at">names_to =</span> <span class="st">"spline"</span>, <span class="at">values_to =</span> <span class="st">"predicted_goals"</span></span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nhl_game, <span class="fu">aes</span>(<span class="at">x=</span>shots, <span class="at">y=</span>goals)) <span class="sc">+</span></span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"gray"</span>) <span class="sc">+</span></span>
-<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>  <span class="co">#geom_line(data = boundary_grid, aes(x=shots, y=predicted_goals, color = spline), linewidth = 1.2, inherit.aes=FALSE) +</span></span>
-<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> boundary_grid, <span class="fu">aes</span>(<span class="at">x =</span> shots, <span class="at">y =</span> predicted_goals, <span class="at">color =</span> spline), <span class="at">linewidth =</span> <span class="fl">1.2</span>, <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>)<span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Shots"</span>, <span class="at">y =</span> <span class="st">"Goals"</span>, <span class="at">color =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_bs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = goals ~ bs(shots, df = 3), data = nhl_game)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-14.0673  -1.6845  -0.1605   1.5407  21.8699 
+
+Coefficients:
+                   Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)          3.6474     0.2645  13.792  &lt; 2e-16 ***
+bs(shots, df = 3)1  -2.4645     0.8494  -2.902  0.00372 ** 
+bs(shots, df = 3)2  29.8752     0.9843  30.352  &lt; 2e-16 ***
+bs(shots, df = 3)3  -0.7231     2.4087  -0.300  0.76403    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.602 on 23731 degrees of freedom
+Multiple R-squared:  0.3813,    Adjusted R-squared:  0.3812 
+F-statistic:  4874 on 3 and 23731 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>boundary_grid <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">shots =</span> <span class="fu">seq</span>(<span class="fu">min</span>(nhl_game<span class="sc">$</span>shots), <span class="fu">max</span>(nhl_game<span class="sc">$</span>shots), <span class="at">length.out =</span> <span class="dv">400</span>))</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>boundary_grid<span class="sc">$</span><span class="st">`</span><span class="at">B-spline</span><span class="st">`</span> <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_bs, <span class="at">newdata =</span> boundary_grid)</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>boundary_grid<span class="sc">$</span><span class="st">`</span><span class="at">natural spline</span><span class="st">`</span> <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_ns, <span class="at">newdata =</span> boundary_grid)</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>boundary_grid <span class="ot">&lt;-</span> <span class="fu">pivot_longer</span>(</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>  boundary_grid, <span class="sc">-</span>shots, <span class="at">names_to =</span> <span class="st">"spline"</span>, <span class="at">values_to =</span> <span class="st">"predicted_goals"</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nhl_game, <span class="fu">aes</span>(<span class="at">x=</span>shots, <span class="at">y=</span>goals)) <span class="sc">+</span></span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.2</span>, <span class="at">color =</span> <span class="st">"gray"</span>) <span class="sc">+</span></span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>  <span class="co">#geom_line(data = boundary_grid, aes(x=shots, y=predicted_goals, color = spline), linewidth = 1.2, inherit.aes=FALSE) +</span></span>
+<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> boundary_grid, <span class="fu">aes</span>(<span class="at">x =</span> shots, <span class="at">y =</span> predicted_goals, <span class="at">color =</span> spline), <span class="at">linewidth =</span> <span class="fl">1.2</span>, <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>)<span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Shots"</span>, <span class="at">y =</span> <span class="st">"Goals"</span>, <span class="at">color =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="case-study_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="case-study_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nhl_game)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nhl_game)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 12
    game_id team_id goals shots  hits   pim powerPlayOpportunities powerPlayGoals
@@ -463,9 +566,14 @@ F-statistic:  4798 on 3 and 23731 DF,  p-value: &lt; 2.2e-16</code></pre>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
+<p>In this project we attempted to find out what events and situations at a hockey game can be predictors of how many total goals are scored for a game. We did this by fighting a linear model, a cross validated LASSO, and spline models. From the data we found that there as a mean of 6.16 goals scored per game with a standard deviation of 3.3.</p>
+<p>From our full model, which was statistically significant overall F(7, 23727)= 3532, p&lt;.001 and had an R^2 of 0.510, all of our predictors we saw had a statistically significant slope. Holding the other predictors constant, one additional shot was associated with 0.076 more goals; one additional power-play opportunity with 0.085 fewer goals; and one additional blocked shot with 0.013 fewer goals. One additional penalty minute, takeaway, and giveaway were associated with 0.0098, 0.0133, and 0.0114 more goals, respectively. One additional power-play goal was associated with 0.931 more total goals. THe VIF’s ranged from 1.35 to 2.67 suggesting no major multicollinearity concerns.</p>
+<p>After looking at the full model we ran a 10 fold cross validated LASSO with lambda 1se=0.065 to see what predictors it would keep and what would be set to zero to obtain a simpler model. The predictors that we were left with included takeaways, giveaways, faceoff win percentage, powerplay goals, powerplay opportunities, powerplay minutes, and shots.</p>
+<p>Spline models were then run on shots. The natural spline has a much straighter trajectory at more extreme values while the B spline has a sharp curve. BOth blots gave more flexibility to the line of best fit but had a lower R^2 (B Spline had R^2 = 0.3813 and N Spline had R^2= 0.378 ) then our original full model.</p>
 </section>
 <section id="conclusions" class="level2">
 <h2 class="anchored" data-anchor-id="conclusions">Conclusions</h2>
+<p>Some conclusions that we can make from our analysis is that there are predictors that are associated with total goals scored in a hockey game. Knowing this can help fans, executives and entertainment networks determine what games will be higher goal scoring games and potentially more exciting. Some of the factors that were observed across many different models that contributed the most to total goals scored in a game were powerplay opportunities, powerplay goals, and shots on goal. It is important to remember that the data was obtained through observation and not through experiment so all conclusions explain associations and not causation. Stats are also taken in the same game so pre-game forecast should be used with caution. Knowing what types of events, like powerplays and shots, are associated with high scoring games can help executives, TV programs and fans look for teams that more often have these characteristics so that they can find teams and games that will have higher scoring games.</p>
 
 
 </section>
